@@ -1,0 +1,34 @@
+# Сервер «Крипто крота» (@krotcoinbot): отдаёт игру из public/ и работает ботом.
+# Адрес: https://krotcoin.kacethik.workers.dev/ — игра, /bot — вебхук бота, /api/* — сохранения и покупки.
+# Перед выкладкой собрать игру: python3 build.py --tg (из папки проекта)
+name = "krotcoin"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Игра: index.html, img/, lang/. Запросы к /bot, /api/*, /setup, /ads, /refund уходят в worker.js
+[assets]
+directory = "./public"
+
+# База игроков (D1, Западная Европа)
+[[d1_databases]]
+binding = "DB"
+database_name = "krot"
+database_id = "d8f5f115-7349-4086-882d-841da98503c2"
+
+# Напоминания: раз в 10 минут
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+# Адрес игры — тот же сервер
+GAME_URL = "https://krotcoin.kacethik.workers.dev/"
+# Куда писать по вопросам оплаты (бот отвечает на /paysupport). Сообщения боту пересылаются разработчику
+SUPPORT = "@krotcoinbot"
+# Язык сообщений бота: пусто — на языке аккаунта Telegram (27 языков, иначе английский); en — всем по-английски
+BOT_LANG = ""
+
+# Секреты задаются командами (в файл их не пишем):
+#   wrangler secret put BOT_TOKEN        — токен от @BotFather
+#   wrangler secret put WEBHOOK_SECRET   — любая длинная строка из букв и цифр
+#   wrangler secret put ADMIN_ID         — твой Telegram id: сюда бот пересылает сообщения игроков и отвечает на /pays, /refund
+#   wrangler secret put ADS_KEY          — любая строка; она же в адресе награды (Reward URL) блока AdsGram

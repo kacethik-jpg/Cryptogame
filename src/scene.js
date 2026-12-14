@@ -1,0 +1,25 @@
+let uid=0;
+function sceneSVG(i,W,H){W=W||400;H=H||800;const L=LAYERS[i],r=rng(i*7919+13),u='s'+(++uid),R=(a,b)=>a+r()*(b-a),f=n=>n.toFixed(1);
+ let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L[3]}"/><stop offset="1" stop-color="${L[4]}"/></linearGradient><radialGradient id="${u}v" cx=".5" cy=".46" r=".78"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient><radialGradient id="${u}c" cx=".5" cy="1.05" r=".75"><stop offset="0" stop-color="${L[5]}" stop-opacity=".75"/><stop offset="1" stop-color="${L[5]}" stop-opacity="0"/></radialGradient><filter id="${u}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="${W}" height="${H}" fill="url(#${u}g)"/>`;
+ // пласты породы
+ for(let k=0;k<7;k++){const y0=H*k/7+R(-25,25),th=R(30,80),a1=R(5,16),a2=R(5,16),p1=R(0,6),p2=R(0,6),fq=R(.012,.03);let top='',bot='';
+  for(let x=0;x<=W;x+=20){top+=(x?' L':'M')+x+' '+f(y0+Math.sin(x*fq+p1)*a1+R(-2,2));}
+  for(let x=W;x>=0;x-=20){bot+=' L'+x+' '+f(y0+th+Math.sin(x*fq+p2)*a2+R(-2,2));}
+  s+=`<path d="${top}${bot}Z" fill="${k%2?'#fff':'#000'}" opacity="${k%2?.05:.16}"/><path d="${top}" fill="none" stroke="${L[5]}" stroke-width="1.6" opacity=".22"/>`}
+ const deco=L[6];
+ if(deco==='roots')for(let k=0;k<8;k++){let x=R(0,W),y=-10,d=`M${f(x)} ${y}`;const n=4+Math.floor(R(0,4));for(let j=0;j<n;j++){const nx=x+R(-40,40),ny=y+R(30,70);d+=` Q${f(x+R(-30,30))} ${f((y+ny)/2)} ${f(nx)} ${f(ny)}`;x=nx;y=ny}
+  s+=`<path d="${d}" fill="none" stroke="#24160d" stroke-width="${f(R(2,5))}" stroke-linecap="round" opacity=".55"/>`}
+ if(deco==='shells')for(let k=0;k<9;k++){const x=R(20,W-20),y=R(40,H-40),rr=R(6,14);s+=`<g opacity=".55" fill="none" stroke="${L[5]}" stroke-width="2"><circle cx="${f(x)}" cy="${f(y)}" r="${f(rr)}"/><path d="M${f(x)} ${f(y-rr*.6)}a${f(rr*.6)} ${f(rr*.6)} 0 1 1 ${f(-rr*.6)} ${f(rr*.6)}a${f(rr*.3)} ${f(rr*.3)} 0 0 1 ${f(rr*.3)} ${f(-rr*.3)}"/></g>`}
+ if(deco==='coal')for(let k=0;k<16;k++){const x=R(0,W),y=R(0,H),rr=R(8,22);let p='';for(let j=0;j<6;j++){const a=j/6*Math.PI*2+R(-.3,.3),d=rr*R(.6,1);p+=(j?'L':'M')+f(x+Math.cos(a)*d)+' '+f(y+Math.sin(a)*d)}s+=`<path d="${p}Z" fill="#08080a" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.2"/><path d="M${f(x-rr*.4)} ${f(y-rr*.3)}l${f(rr*.4)} ${f(-rr*.2)}" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>`}
+ if(deco==='speck')for(let k=0;k<160;k++)s+=`<circle cx="${f(R(0,W))}" cy="${f(R(0,H))}" r="${f(R(.8,2.4))}" fill="${['#e8e0ee','#1a161c','#c46a7a'][k%3]}" opacity="${f(R(.3,.8))}"/>`;
+ if(deco==='veins'){const glow=i>=8;for(let k=0;k<5;k++){let x=R(-20,W),y=R(0,H),d=`M${f(x)} ${f(y)}`;for(let j=0;j<7;j++){x+=R(10,60);y+=R(-40,40);d+=` L${f(x)} ${f(y)}`}
+  if(glow)s+=`<path d="${d}" fill="none" stroke="${L[5]}" stroke-width="10" opacity=".35" filter="url(#${u}b)"/>`;s+=`<path d="${d}" fill="none" stroke="${L[5]}" stroke-width="${f(R(2.5,6))}" stroke-linejoin="round" opacity=".85"/>`}
+  if(glow)for(let k=0;k<22;k++){const x=R(0,W),y=R(0,H),z=R(3,7);s+=`<path d="M${f(x)} ${f(y-z)}L${f(x+z*.25)} ${f(y-z*.25)}L${f(x+z)} ${f(y)}L${f(x+z*.25)} ${f(y+z*.25)}L${f(x)} ${f(y+z)}L${f(x-z*.25)} ${f(y+z*.25)}L${f(x-z)} ${f(y)}L${f(x-z*.25)} ${f(y-z*.25)}Z" fill="#fff" opacity="${f(R(.4,.9))}"/>`}}
+ if(deco==='crystals')for(let k=0;k<11;k++){const x=R(0,W),y=R(30,H),n=3+Math.floor(R(0,3));s+=`<circle cx="${f(x)}" cy="${f(y)}" r="30" fill="${L[5]}" opacity=".3" filter="url(#${u}b)"/>`;
+  for(let j=0;j<n;j++){const a=R(-.7,.7),h=R(22,50),w=R(6,11),cx=x+j*8-n*4;s+=`<g transform="rotate(${f(a*57)} ${f(cx)} ${f(y)})"><path d="M${f(cx)} ${f(y-h)}L${f(cx+w)} ${f(y-h*.7)}L${f(cx+w)} ${f(y)}L${f(cx-w)} ${f(y)}L${f(cx-w)} ${f(y-h*.7)}Z" fill="${L[5]}" opacity=".9"/><path d="M${f(cx)} ${f(y-h)}L${f(cx)} ${f(y)}L${f(cx-w)} ${f(y)}L${f(cx-w)} ${f(y-h*.7)}Z" fill="#fff" opacity=".28"/></g>`}}
+ if(deco==='lava'||deco==='core'){s+=`<rect width="${W}" height="${H}" fill="url(#${u}c)"/>`;for(let k=0;k<(deco==='core'?3:6);k++){let x=R(-20,W),y=R(H*.2,H),d=`M${f(x)} ${f(y)}`;for(let j=0;j<8;j++){x+=R(10,50);y+=R(-30,30);d+=` L${f(x)} ${f(y)}`}
+  s+=`<path d="${d}" fill="none" stroke="#ff5a00" stroke-width="12" opacity=".55" filter="url(#${u}b)"/><path d="${d}" fill="none" stroke="#ffd27a" stroke-width="2.6" stroke-linejoin="round"/>`}
+  for(let k=0;k<30;k++)s+=`<circle cx="${f(R(0,W))}" cy="${f(R(H*.3,H))}" r="${f(R(1,3))}" fill="#ffd27a" opacity="${f(R(.4,1))}"/>`}
+ // камни
+ for(let k=0;k<44;k++){const x=R(0,W),y=R(0,H),rx=R(3,13),ry=rx*R(.55,.9),ro=R(0,180);s+=`<g transform="rotate(${f(ro)} ${f(x)} ${f(y)})"><ellipse cx="${f(x)}" cy="${f(y+ry*.25)}" rx="${f(rx)}" ry="${f(ry)}" fill="#000" opacity=".3"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${L[5]}" opacity="${f(R(.45,.9))}"/><ellipse cx="${f(x-rx*.3)}" cy="${f(y-ry*.35)}" rx="${f(rx*.42)}" ry="${f(ry*.28)}" fill="#fff" opacity=".2"/></g>`}
+ return s+`<rect width="${W}" height="${H}" fill="url(#${u}v)"/></svg>`}

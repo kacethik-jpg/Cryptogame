@@ -1,0 +1,7 @@
+bot/public/
+bot/.wrangler/
+.wrangler/
+node_modules/
+.dev.vars
+__pycache__/
+_t.html
