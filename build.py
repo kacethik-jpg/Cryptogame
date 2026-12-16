@@ -2,8 +2,8 @@
 #   python3 build.py        — index.html для превью (без сервера: демо-друзья, демо-покупки)
 #   python3 build.py --tg   — ещё и bot/public/: игра для Telegram (SDK Telegram, адрес сервера и имя бота из TG ниже)
 import json, pathlib, shutil, sys
-# ADS — блок AdsGram за награду, INT — межэкранный блок, APP — короткое имя Mini App (t.me/krotcoinbot/play)
-TG = {'API': 'https://krotcoin.kacethik.workers.dev', 'BOT': 'krotcoinbot', 'ADS': '65338', 'INT': 'int-65339', 'APP': 'play'}
+# ADS — блок AdsGram за награду, INT — межэкранный блок (выключен: пусто; его номер int-65339), APP — короткое имя Mini App (t.me/krotcoinbot/play)
+TG = {'API': 'https://krotcoin.kacethik.workers.dev', 'BOT': 'krotcoinbot', 'ADS': '65338', 'INT': '', 'APP': 'play'}
 root = pathlib.Path(__file__).parent
 src = root / 'src'
 tpl = (src / 'template.html').read_text(encoding='utf-8')
