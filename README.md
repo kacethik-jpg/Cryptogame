@@ -1,6 +1,6 @@
 # Кротомайнер
 
-Долгая тапалка для Telegram Mini App. Игрок копает шахту через 15 слоёв земли, а монеты в феврале 2028 станут токеном $KROT в сети TON.
+Долгая тапалка для Telegram Mini App. Игрок копает шахту через 15 слоёв земли, а монеты 10 декабря 2027 станут токеном $KROT в сети TON.
 
 **В Telegram:** бот @krotcoinbot (Crypto Mole), игра — https://krotcoin.kacethik.workers.dev/. Сервер и бот описаны в `bot/README.md`.
 

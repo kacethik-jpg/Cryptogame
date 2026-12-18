@@ -14,6 +14,7 @@
    <path d="M60 150q-6 6-4 14M200 150q6 6 4 14M74 196q-4 6 0 12M186 196q4 6 0 12" stroke="#3e322d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
    <ellipse cx="130" cy="194" rx="54" ry="44" fill="url(#mBel)"/>
    <ellipse cx="130" cy="114" rx="70" ry="62" fill="url(#mFur)"/>
+   <g id="helm">
    <ellipse cx="130" cy="112" rx="62" ry="10" fill="#000" opacity=".22"/>
    <circle id="lampglow" cx="130" cy="74" r="46" fill="#fff3b0" opacity=".14"/>
    <path d="M64 100C64 40 196 40 196 100Z" fill="url(#mHelm)"/>
@@ -24,6 +25,7 @@
    <circle cx="130" cy="74" r="17" fill="#4a3b1a"/>
    <circle cx="130" cy="74" r="12.5" fill="url(#mLamp)"/>
    <circle cx="125" cy="69" r="4" fill="#fff"/>
+   </g>
    <path d="M97 125q9.5-8.5 19 0M144 125q9.5-8.5 19 0" fill="none" stroke="#241a16" stroke-width="4.6" stroke-linecap="round"/>
    <ellipse cx="91" cy="141" rx="11" ry="6.5" fill="#ff8fa3" opacity=".5"/>
    <ellipse cx="169" cy="141" rx="11" ry="6.5" fill="#ff8fa3" opacity=".5"/>
@@ -34,6 +36,7 @@
    <path d="M116.5 153q13.5 9.5 27 0" fill="none" stroke="#2b1f1a" stroke-width="3.6" stroke-linecap="round"/>
    <ellipse cx="130" cy="136" rx="17" ry="12.5" fill="url(#mNose)"/>
    <ellipse cx="124" cy="131.5" rx="5" ry="3" fill="#fff" opacity=".7"/>
+   <g id="accH"></g>
    <ellipse cx="62" cy="178" rx="18" ry="15" fill="url(#mPaw)"/>
    <path d="M50 187l-3 7M58 191l-1 8M67 191l1 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
    <g id="pick">

@@ -12,7 +12,8 @@ const CARDS = { pick:[100,12], helm:[250,13.5], jack:[1000,15], drill:[5000,18],
   cous:[150,12.75], boss:[800,14.25], geo:[3000,16.5], blast:[2e4,19.5], union:[15e4,25.5], suit:[5e8,51],
   cart:[500,13.5], rail:[2500,15.75], vent:[1e4,18], lift:[6e4,22.5], plant:[5e5,28.5], turb:[3e9,60],
   gpu:[2000,15], pool:[15e3,18.75], cold:[8e4,22.5], list:[1e6,33], dao:[5e6,39], res:[1e8,45] };
-const SET_BONUS = [2, 3, 4, 5, 6];
+// бонусы наборов минералов (как SETS в игре): 0–4 первая волна, 5–9 вторая
+const SET_BONUS = [2, 3, 4, 5, 6, 2, 3, 4, 5, 6];
 const LAYERS = [0, 2500, 15e3, 15e4, 15e5, 2e7, 15e7, 7e8, 25e8, 6e9, 4e10, 3e11, 3e12, 25e12, 8e13];
 const BOOST_COST = { mt: l => 5000 * 2.5 ** (l - 1), el: l => 3000 * 2.2 ** l, rs: l => 2e4 * 4 ** l, night: l => 1e6 * 10 ** l };
 const BOOST_START = { mt: 1, el: 0, rs: 0, night: 0 };
@@ -20,11 +21,27 @@ const TASK_REWARD = { wallet: 2500, deep: 1e6, deep2: 3e8 };
 const REF_BONUS = 5000, REF_PREMIUM = 25000;
 // магазин за Telegram Stars — цены как в игре (SHOP, PACKS, SKINP в index.html)
 // ms — на сколько действует, perm — навсегда, h/min — монеты: столько часов прибыли, но не меньше min
+// облики крота (как SKINS в игре): вид бонуса, величина, s — за Stars / a — за рекламу, цена в Stars или число роликов
+// виды: pph — % к прибыли, tap — к силе тапа, en — % к запасу энергии, rs — к восстановлению, off — часы офлайна, gem — % к шансу минерала
+const SKIN = {
+  zombie: ['pph', 2, 'a', 10], cowboy: ['tap', 1, 'a', 25], snow: ['off', 1, 'a', 50], panda: ['pph', 4, 'a', 100],
+  gold: ['pph', 5, 's', 199], neon: ['tap', 2, 's', 199], lava: ['rs', 1, 's', 199], ice: ['off', 2, 's', 199],
+  santa: ['pph', 7, 's', 249], pirate: ['gem', 50, 's', 299], ninja: ['tap', 3, 's', 299], viking: ['en', 50, 's', 299],
+  astro: ['off', 4, 's', 349], cyber: ['rs', 2, 's', 349], robot: ['pph', 10, 's', 449], king: ['pph', 15, 's', 599]
+};
+// всё, кроме монет, — навсегда (perm)
 const SHOP = {
-  turbo: { stars: 75, ms: 864e5 }, inf: { stars: 50, ms: 864e5 }, night: { stars: 100, ms: 7 * 864e5 }, gold: { stars: 250, perm: 1 },
-  sk_gold: { stars: 150, perm: 1 }, sk_neon: { stars: 150, perm: 1 }, sk_lava: { stars: 150, perm: 1 }, sk_ice: { stars: 150, perm: 1 },
+  turbo: { stars: 499, perm: 1 }, inf: { stars: 349, perm: 1 }, night: { stars: 249, perm: 1 }, gold: { stars: 299, perm: 1 },
   pack1: { stars: 25, h: 4, min: 2.5e4 }, pack2: { stars: 100, h: 20, min: 1.5e5 }, pack3: { stars: 400, h: 100, min: 1e6 }
 };
+for (const k in SKIN) if (SKIN[k][2] === 's') SHOP['sk_' + k] = { stars: SKIN[k][3], perm: 1 };
+// облики игрока: за Stars — по покупкам на сервере, за рекламу — если досмотрено достаточно роликов
+function skinsOf(perks, s, ads) {
+  const out = [];
+  for (const k in SKIN) { const [, , way, n] = SKIN[k]; if (way === 's' ? perks['sk_' + k] : s && s.askin && s.askin[k] && ads >= n) out.push(k); }
+  return out;
+}
+const skinSum = (list, kind) => list.reduce((a, k) => a + (SKIN[k][0] === kind ? SKIN[k][1] : 0), 0);
 const parsePerks = v => { try { const o = JSON.parse(v || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
 const clip = (v, n) => [...String(v || '').trim()].slice(0, n).join('');
 
@@ -253,7 +270,7 @@ async function onAd(url, env) {
 }
 
 // ---------- расчёты ----------
-function calcPph(cards, sets, perks) {
+function calcPph(cards, sets, skins) {
   let p = 0;
   for (const id in CARDS) {
     const L = Math.max(0, Math.min(300, cards && cards[id] | 0));
@@ -262,9 +279,9 @@ function calcPph(cards, sets, perks) {
   }
   let sb = 0;
   SET_BONUS.forEach((b, i) => { if (sets && sets[i]) sb += b; });
-  // облики крота за Stars: +3% каждый
-  for (const k in perks || {}) if (k.startsWith('sk_') && SHOP[k]) sb += 3;
-  return p * (1 + Math.min(32, sb) / 100);
+  // наборы минералов (до 40%) и облики крота
+  sb = Math.min(40, sb) + skinSum(skins || [], 'pph');
+  return p * (1 + Math.min(100, sb) / 100);
 }
 const layerOf = t => { let i = 0; LAYERS.forEach((v, k) => { if (t >= v) i = k; }); return i; };
 // сколько стоили покупки карточек и бустов между прошлым и новым сохранением
@@ -307,6 +324,9 @@ async function onSync(req, env) {
   // покупки за Stars знает только сервер — то, что прислала игра, не считается
   const perks = parsePerks(row.perks);
   s.pk = perks;
+  // сколько роликов досмотрено: по Adsgram, если он уже присылал просмотры этого игрока, иначе — по игре
+  const adsKnown = env.ADS_KEY && (row.ads_total | 0) > 0;
+  const skins = skinsOf(perks, s, adsKnown ? row.ads_total | 0 : Math.max(row.ads_total | 0, s.adTot | 0));
 
   // друзья — нужны и для ответа, и для допуска «доли друзей»
   const fr = (await DB.prepare('SELECT name, layer, total, pph, premium FROM users WHERE ref_by=? ORDER BY total DESC LIMIT 100').bind(user.id).all()).results || [];
@@ -329,15 +349,17 @@ async function onSync(req, env) {
     const dt = Math.max(1, (now - t0) / 1000);
     const days = 1 + dt / 86400;
     // сколько секунд с прошлого сохранения действовала покупка
-    const over = until => Math.max(0, Math.min(now, until || 0) - t0) / 1000;
-    const pphA = Math.max(calcPph(prev.cards, prev.sets, perks), calcPph(s.cards, s.sets, perks));
-    const tapPow = ((s.mt || 1) + layerOf(prevT) + 1) * (perks.gold ? 2 : 1);
-    const maxEn = 1000 + (s.el || 0) * 500, regen = 1 + (s.rs || 0);
-    // вечный аккумулятор: до 8 тапов в секунду без расхода энергии
-    const taps = tapPow * (maxEn * (1 + 6 * days) + regen * dt + 8 * over(perks.inf));
-    // реклама: с ADS_KEY считаем просмотры, о которых сообщил Adsgram, без него — то, что прислала игра (не больше 40 за раз)
-    const adsNew = env.ADS_KEY ? Math.max(0, (row.ads_total | 0) - (row.ads_seen | 0)) : Math.max(0, Math.min(40, (s.adTot | 0) - (prev.adTot | 0)));
-    const capH = (perks.night || 0) > t0 ? 24 : 3 + 3 * (s.night || 0);
+    // покупка навсегда (1) действует всё время; старые покупки на время — до своего срока
+    const over = until => until === 1 ? dt : Math.max(0, Math.min(now, until || 0) - t0) / 1000;
+    const pphA = Math.max(calcPph(prev.cards, prev.sets, skins), calcPph(s.cards, s.sets, skins));
+    const tapPow = ((s.mt || 1) + layerOf(prevT) + 1 + skinSum(skins, 'tap')) * (perks.gold ? 2 : 1);
+    const maxEn = (1000 + (s.el || 0) * 500) * (1 + skinSum(skins, 'en') / 100), regen = 1 + (s.rs || 0) + skinSum(skins, 'rs');
+    // вечный аккумулятор: до 8 тапов в секунду без расхода энергии (навсегда — не больше получаса тапов за одно сохранение)
+    const infSec = perks.inf === 1 ? Math.min(dt, 1800) : over(perks.inf);
+    const taps = tapPow * (maxEn * (1 + 6 * days) + regen * dt + 8 * infSec);
+    // реклама: просмотры от Adsgram, если он их присылает; иначе — то, что прислала игра (не больше 40 за раз)
+    const adsNew = adsKnown ? Math.max(0, (row.ads_total | 0) - (row.ads_seen | 0)) : Math.max(0, Math.min(40, (s.adTot | 0) - (prev.adTot | 0)));
+    const capH = (perks.night === 1 || (perks.night || 0) > t0 ? 24 : 3 + 3 * (s.night || 0)) + skinSum(skins, 'off');
     const perAd = pphA * 2 * Math.max(3, capH) + tapPow * maxEn + 2e4;
     let tasks = 0;
     for (const k in TASK_REWARD) if (s.tasks && s.tasks[k] === 2 && !(prev.tasks && prev.tasks[k] === 2)) tasks += TASK_REWARD[k];
@@ -364,7 +386,7 @@ async function onSync(req, env) {
     }
   }
 
-  const pph = calcPph(s.cards, s.sets, perks);
+  const pph = calcPph(s.cards, s.sets, skins);
   // TON-кошелёк для аирдропа (из TON Connect, вид 0:abc…); 0 — отключён
   const wallet = typeof s.wallet === 'string' && /^-?\d+:[0-9a-fA-F]{64}$/.test(s.wallet) ? s.wallet.toLowerCase() : null;
   const nx = body.next || {};
